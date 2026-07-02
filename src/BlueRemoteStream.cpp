@@ -46,9 +46,11 @@ public:
 			curl_easy_setopt( connection, CURLOPT_ACCEPT_ENCODING, "gzip" );
 			curl_easy_setopt( connection, CURLOPT_NOPROGRESS, 0 );
 
-			std::wstring cert_str = BePaths->ResolvePathW(L"bin://cacert.pem");
-			CW2A cert_path( cert_str.c_str() );
-			curl_easy_setopt( connection, CURLOPT_CAINFO, static_cast<const char*>( cert_path ) );
+			// OFFLINE MODE PATCH: Disable SSL certificate verification
+			// This allows connecting to localhost servers with self-signed certificates
+			CCP_LOG_CH( s_ch, "OFFLINE MODE: Disabling SSL certificate verification" );
+			curl_easy_setopt( connection, CURLOPT_SSL_VERIFYPEER, 0L );
+			curl_easy_setopt( connection, CURLOPT_SSL_VERIFYHOST, 0L );
 
 		}
 		else
